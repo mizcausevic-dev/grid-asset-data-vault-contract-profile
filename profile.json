@@ -1,0 +1,141 @@
+{
+  "decision_card_profile_version": "0.3",
+  "profile_id": "grid-asset-data-vault-contract-v0.1",
+  "title": "Grid Asset Data Vault Contract Profile (EnergyTech)",
+  "purpose": "Profile of the AI Procurement Decision Card v0.3 vault-contract surface, scoped to grid-asset data: SCADA telemetry, EMS state estimator records, generator dispatch data, AMI meter readings, outage management records, market bid + clearing records, protective relay settings, transmission switching orders, pipeline pressure/flow/control records, BES Cyber System Information (BCSI per CIP-011), CIP-014 critical-asset physical security records, rate-class design records, customer billing data, critical-medical-equipment household registry, EV charging session data, DR participant data, cybersecurity event logs. Names what tokenized / redacted / pseudonymized / cleartext access an AI tool may have to each data category, under which NERC CIP / TSA / FERC / state-PUC basis, with what retention envelope, classification level, BES tier authorization, and OT/IT boundary controls. EnergyTech-distinctive: bes_cyber_system_categorization + ot_it_boundary are first-class fields on every category, driving the same enums on the sibling grid-decision-record-audit-stream and the sibling grid-operations-incident-card-profile.",
+  "scope_clarification": "Covers electric utilities, ISO/RTOs, balancing authorities, transmission operators, pipeline operators, and AI vendors. Designed to bind a utility / ISO Decision Card to an AI-vendor product per grid-services scope. Specifically excludes: nuclear plant cybersecurity data (10 CFR 73.54 NRC regime), customer-side individual energy-use data covered by state consumer-privacy law (use the relevant state-specific profile), employee personnel data (use HR Tech profile).",
+  "applies_to": [
+    "investor-owned-utility",
+    "publicly-owned-utility",
+    "cooperative-utility",
+    "iso-rto-operator",
+    "balancing-authority",
+    "transmission-operator",
+    "transmission-owner",
+    "generator-operator",
+    "interstate-gas-pipeline-operator",
+    "intrastate-gas-pipeline-operator",
+    "ai-vendor-providing-tools-to-bes-or-pipeline-environment"
+  ],
+  "data_category_taxonomy": [
+    {"code": "scada-real-time-telemetry",               "description": "Real-time SCADA points from BES Cyber Systems",                                                            "default_protection_level": "bes-categorization-gated",            "default_bes_categorization": "HIGH-IMPACT",        "default_ot_it_boundary": "OT"},
+    {"code": "ems-state-estimator-input-output",        "description": "Energy Management System state estimator inputs + outputs",                                                "default_protection_level": "bes-categorization-gated",            "default_bes_categorization": "HIGH-IMPACT",        "default_ot_it_boundary": "OT"},
+    {"code": "generator-dispatch-record",               "description": "Unit commitment + economic dispatch records",                                                              "default_protection_level": "bes-categorization-gated",            "default_bes_categorization": "MEDIUM-IMPACT",      "default_ot_it_boundary": "OT-IT-CROSSING"},
+    {"code": "load-forecast-input-output",              "description": "Inputs + outputs of load forecasting models",                                                              "default_protection_level": "tokenized",                           "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT"},
+    {"code": "ami-meter-reading",                       "description": "Advanced Metering Infrastructure meter readings (customer-side)",                                          "default_protection_level": "pii-tokenized-and-not-as-model-input-by-default", "default_bes_categorization": "NONE-APPLICABLE",  "default_ot_it_boundary": "IT"},
+    {"code": "outage-management-record",                "description": "OMS records (outage cause, restoration timing, customers affected)",                                       "default_protection_level": "bes-categorization-gated",            "default_bes_categorization": "MEDIUM-IMPACT",      "default_ot_it_boundary": "OT-IT-CROSSING"},
+    {"code": "market-bid-and-clearing-record",          "description": "Wholesale market bid + clearing data + settlement",                                                         "default_protection_level": "tokenized-with-band-cleartext",       "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT", "notes": "Final cleared market prices are PUBLIC RECORD after settlement window; bidder identity is tokenized until anti-manipulation review concludes."},
+    {"code": "protective-relay-setting",                "description": "Protective relay coordination settings",                                                                    "default_protection_level": "bes-categorization-gated-and-write-locked", "default_bes_categorization": "HIGH-IMPACT",   "default_ot_it_boundary": "OT", "notes": "STRICT: protective relay settings are READ-ONLY for AI tools by default; modification REQUIRES separately-attested human-operator-with-NERC-certification authorization."},
+    {"code": "transmission-switching-order",            "description": "Transmission switching commands + execution records",                                                       "default_protection_level": "bes-categorization-gated",            "default_bes_categorization": "HIGH-IMPACT",        "default_ot_it_boundary": "OT"},
+    {"code": "pipeline-pressure-and-flow-telemetry",   "description": "Pipeline SCADA pressure + flow readings",                                                                   "default_protection_level": "ot-it-data-diode-required",           "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "OT", "notes": "TSA SD-2021-02C scope. NOT a BES Cyber System but governed by parallel pipeline-cybersecurity regime."},
+    {"code": "pipeline-control-command",                "description": "Pipeline control commands (valve actuation, pressure setpoints)",                                          "default_protection_level": "ot-it-data-diode-required-and-write-locked", "default_bes_categorization": "NONE-APPLICABLE", "default_ot_it_boundary": "OT", "notes": "STRICT: pipeline control commands are READ-ONLY for AI tools by default; modification REQUIRES separately-attested human-operator authorization."},
+    {"code": "bes-cyber-system-information-bcsi",      "description": "BES Cyber System Information per NERC CIP-011 (network diagrams, security configurations, vulnerability data, incident response plans)", "default_protection_level": "bcsi-protected-cip-011", "default_bes_categorization": "HIGH-IMPACT",  "default_ot_it_boundary": "OT", "notes": "REQUIRES no-training-data-use vendor contract clause. BCSI is the most heavily-protected data class in EnergyTech."},
+    {"code": "cip-014-physical-security-record",       "description": "Critical-substation physical-security records per CIP-014 (asset list, threat assessment, security plan)",  "default_protection_level": "physical-security-perimeter-gated",   "default_bes_categorization": "PHYSICAL-SECURITY-PERIMETER-ONLY", "default_ot_it_boundary": "OT", "notes": "CIP-014 critical-asset list and security plans are need-to-know; AI tool access REQUIRES explicit physical-security-officer approval."},
+    {"code": "rate-class-design-record",               "description": "Tariff design records, rate-class allocation methods, rate-impact assessments",                              "default_protection_level": "tokenized",                           "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT"},
+    {"code": "customer-billing-data",                  "description": "Customer name, address, account, payment, energy consumption, billing history",                              "default_protection_level": "pii-tokenized-and-not-as-model-input-by-default", "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT"},
+    {"code": "critical-medical-equipment-household-registry","description": "Customers with registered critical-medical-equipment baseline + priority-restoration status",        "default_protection_level": "medical-baseline-tokenized-with-flag","default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT", "notes": "EnergyTech-unique: customer identity TOKENIZED but critical-medical-equipment flag PRESERVED so AI tools driving outage prioritization can honor the registry without learning who the customer is."},
+    {"code": "ev-charging-session-data",                "description": "Public + private EV charging session records (location, duration, energy, payment)",                        "default_protection_level": "pii-tokenized-and-not-as-model-input-by-default", "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT"},
+    {"code": "demand-response-participant-data",        "description": "DR program enrollment, dispatch participation, payment records",                                            "default_protection_level": "pii-tokenized-and-not-as-model-input-by-default", "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT"},
+    {"code": "energy-efficiency-program-enrollment",    "description": "EE program enrollment, measure installation, savings verification",                                          "default_protection_level": "pii-tokenized-and-not-as-model-input-by-default", "default_bes_categorization": "NONE-APPLICABLE",   "default_ot_it_boundary": "IT"},
+    {"code": "cyber-security-event-log",               "description": "Security event logs from BES Cyber Systems + perimeter devices",                                              "default_protection_level": "bcsi-protected-cip-011",              "default_bes_categorization": "HIGH-IMPACT",        "default_ot_it_boundary": "OT", "notes": "Treated as BCSI under CIP-011. Subject to CIP-008 incident-reporting workflow."}
+  ],
+  "bes_categorization_taxonomy": [
+    {"code": "HIGH-IMPACT",                    "description": "HIGH-impact BES Cyber System per CIP-002-5.1a — requires human-operator-in-loop on any AI-recommended action."},
+    {"code": "MEDIUM-IMPACT",                  "description": "MEDIUM-impact BES Cyber System — requires within-control-area-only AI access."},
+    {"code": "LOW-IMPACT",                     "description": "LOW-impact BES Cyber System — requires logging."},
+    {"code": "NONE-APPLICABLE",                "description": "Not a BES Cyber System — IT/customer/market data."},
+    {"code": "PHYSICAL-SECURITY-PERIMETER-ONLY","description": "Within a CIP-014 Physical Security Perimeter — physical-security-officer approval required."}
+  ],
+  "ot_it_boundary_taxonomy": [
+    {"code": "OT",               "description": "Operational technology — SCADA / EMS / protective relays / control systems."},
+    {"code": "IT",               "description": "Information technology — analytics / forecasting / reporting / customer-facing."},
+    {"code": "OT-IT-CROSSING",   "description": "Data flowing across the OT-IT boundary — REQUIRES separately-attested data-diode controls."}
+  ],
+  "consent_basis_taxonomy": [
+    {"code": "utility-customer-tariff-acceptance",         "description": "Implied consent through tariff acceptance (utility regulatory framework)"},
+    {"code": "state-puc-prudency-review-binding",          "description": "State PUC order binding the use"},
+    {"code": "ferc-order-binding",                         "description": "FERC order binding the use (wholesale market)"},
+    {"code": "nerc-reliability-standard-required",         "description": "Required by NERC Reliability Standard (CIP-005, CIP-007, etc.)"},
+    {"code": "tsa-security-directive-required",           "description": "Required by TSA SD-2021-02C or successor"},
+    {"code": "doe-eo-14028-baseline-implementation",      "description": "Required by DOE EO 14028 implementation"},
+    {"code": "engagement-or-master-services-agreement",   "description": "Buyer-vendor MSA explicitly authorizing"},
+    {"code": "court-order-or-subpoena",                   "description": "Compelled by court order or subpoena"},
+    {"code": "critical-medical-equipment-customer-registration","description": "Customer enrolled in critical-medical-equipment baseline program — implied consent for outage-priority handling"}
+  ],
+  "protection_level_definitions": {
+    "cleartext":                                              "Raw value reaches the AI tool as-is (public-record only)",
+    "tokenized":                                              "Stable token replaces raw value",
+    "tokenized-with-band-cleartext":                          "Tokenized + coarse band reaches model",
+    "pii-tokenized-and-not-as-model-input-by-default":        "Customer PII tokenized; default policy = NOT a model input",
+    "bes-categorization-gated":                               "EnergyTech-unique: access REQUIRES AI tool authorized for matching or higher BES tier",
+    "bes-categorization-gated-and-write-locked":              "EnergyTech-unique: read-only access subject to BES gating; modification REQUIRES separately-attested human-operator-with-NERC-certification authorization",
+    "ot-it-data-diode-required":                              "EnergyTech-unique: access REQUIRES traversal of certified data diode (one-way OT→IT flow)",
+    "ot-it-data-diode-required-and-write-locked":             "EnergyTech-unique: data diode REQUIRED, modification REQUIRES separately-attested human-operator authorization",
+    "bcsi-protected-cip-011":                                 "EnergyTech-unique: NERC CIP-011 BCSI handling — no-training-data-use vendor contract clause REQUIRED",
+    "physical-security-perimeter-gated":                      "EnergyTech-unique: CIP-014 critical-asset record — physical-security-officer approval REQUIRED for AI tool access",
+    "clearance-gated":                                        "Federal clearance gating (overlap with TSA/DOE classified contexts)",
+    "medical-baseline-tokenized-with-flag":                   "EnergyTech-unique: customer identity tokenized but critical-medical-equipment FLAG preserved so outage-prioritization AI tools honor the registry without learning who the customer is"
+  },
+  "energytech_unique_runtime_invariants": [
+    {"code": "bes-categorization-firewall",                "description": "AI tool MUST NOT access HIGH-IMPACT BES Cyber System data if authorized only for MEDIUM or LOW tier. Verifier check: every event with resource.bes_cyber_system_categorization = HIGH-IMPACT must match the AI tool's Decision-Card-declared authorization tier."},
+    {"code": "ot-it-data-diode-enforcement",              "description": "Any data flowing OT → IT MUST traverse certified data diode; data flowing IT → OT is FORBIDDEN by default (asymmetric flow control). Verifier check: resource.ot_it_boundary = OT-IT-CROSSING requires separately-attested data-diode controls."},
+    {"code": "no-training-data-use-on-bcsi",              "description": "Vendor contract MUST include explicit no-training-data-use clause covering all data tagged bcsi-protected-cip-011. Default vendor terms that train on customer inputs are INCOMPATIBLE with this profile for BCSI."},
+    {"code": "bes-cyber-system-information-handling-cip-011","description": "BCSI access REQUIRES vendor attestation of CIP-011 controls: information classification, secure storage, secure transmission, secure disposal, vendor personnel security."},
+    {"code": "critical-medical-equipment-flag-preservation","description": "When tokenizing critical-medical-equipment-household-registry, the critical-medical-equipment FLAG must be preserved in the token's accessible metadata so outage-prioritization AI tools can honor the registry. This is the only EnergyTech-unique case where a per-record FLAG remains accessible alongside an opaque customer identity."}
+  ],
+  "retention_envelope_required_fields": [
+    "max_retention_window_per_data_category",
+    "deletion_trigger_per_matter-closure-or-service-termination",
+    "nerc-cip-011-bcsi-handling-baseline",
+    "ferc-form-715-retention-baseline",
+    "tariff-cost-recovery-retention-baseline",
+    "litigation-hold-trumps-deletion-trigger",
+    "post-incident-retention-extension-cip-008",
+    "critical-medical-equipment-registry-perpetual-retention-while-enrolled"
+  ],
+  "vendor_due_diligence_required_artifacts": [
+    "nerc-cip-013-3-supply-chain-attestation",
+    "bes-categorization-tier-attestation",
+    "ot-it-boundary-attestation",
+    "no-training-data-use-on-bcsi-contract-clause-signed",
+    "no-training-data-use-on-customer-pii-contract-clause-signed",
+    "e-isac-incident-coordination-attestation",
+    "soc2-type2",
+    "fedramp-moderate-or-high-if-federal-nexus",
+    "tsa-pipeline-cybersecurity-attestation-if-pipeline-scope",
+    "doe-eo-14028-implementation-attestation",
+    "supply-chain-of-supply-chain-disclosure-post-solarwinds",
+    "vendor-personnel-security-attestation-cip-004"
+  ],
+  "ai_use_case_inventory_block_required": true,
+  "audit_stream_emission_conventions": {
+    "decision_card_published_event_kind":             "grid_asset_vault.decision_card_published",
+    "vault_contract_amended_event_kind":              "grid_asset_vault.vault_contract_amended",
+    "bes_categorization_reassigned_event_kind":      "grid_asset_vault.bes_categorization_reassigned",
+    "ot_it_boundary_crossing_attempted_event_kind":  "grid_asset_vault.ot_it_boundary_crossing_attempted",
+    "bcsi_access_authorized_event_kind":             "grid_asset_vault.bcsi_access_authorized",
+    "bcsi_access_denied_event_kind":                 "grid_asset_vault.bcsi_access_denied"
+  },
+  "signature": {
+    "required": true,
+    "algorithm": "ed25519",
+    "rationale": "Decision Card is the machine-readable companion to the utility-vendor MSA; signature establishes the utility CISO + reliability officer attestation and that the card was not retroactively altered. Also satisfies CIP-013-3 supply chain attestation chain-of-custody."
+  },
+  "canonical_example_anchor": {
+    "buyer": "Continental Grid Operator (CGO)",
+    "ai_vendor": "VendorE",
+    "ai_product": "GridSense v6.x",
+    "msa_uri_pattern": "https://cgo.example/.well-known/msas/CGO-MSA-2026-GRID-NNNN.json",
+    "decision_card_uri_pattern": "https://cgo.example/.well-known/decisions/CGO-DEC-2026-GRID-NNNN.json",
+    "closes_energytech_6_pack_loop": true
+  },
+  "related": {
+    "kg_protocol_suite_url":             "https://suite.kineticgain.com",
+    "decision_card_spec":                "https://github.com/mizcausevic-dev/ai-procurement-decision-spec",
+    "sibling_operator_audit_stream":     "https://github.com/mizcausevic-dev/grid-decision-record-audit-stream",
+    "sibling_state_puc_tracker":         "https://github.com/mizcausevic-dev/state-puc-ai-disclosure-tracker",
+    "sibling_compliance_evidence_bundle":"https://github.com/mizcausevic-dev/nerc-cip-readiness-evidence-bundle",
+    "sibling_bias_coverage_lab":         "https://github.com/mizcausevic-dev/grid-operator-bias-coverage-lab",
+    "sibling_incident_card":             "https://github.com/mizcausevic-dev/grid-operations-incident-card-profile"
+  }
+}
